@@ -23,15 +23,16 @@
 | --- | --- | --- | --- |
 | Web/小程序/APP |  |  | 待填写 |
 
-## 外部能力、额度与设计确认
+## 设计能力、配额与确认
 
-| 阶段 | 服务 | 实际能力标识 | 认证 | 额度/计费 | 模型/分辨率/画幅 | 用户批准批次 | 原模式/恢复结果 | 证据 |
+| 阶段 | 服务/Provider | 实际能力标识 | 认证 | 配额/计费 | 路径/画幅 | 用户批准批次 | Provider 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | Lovart |  | 待检查 | 待检查 | `Seedream 5.0 Pro` / 1K / 待定 | 未批准 | 待记录 |  |
+| 2 | GPT Image（默认） | `imagegen` / `image_gen` | 内置路径不需要 API Key | 待检查 | 内置 / 9:16 或 16:9 | 未批准 | active |  |
+| 2 备用 | Lovart |  | 待检查 | 待检查 | `Seedream 5.0 Pro` / 1K | 未批准 | disabled |  |
 | 3 | Stitch |  | 待检查 | 待检查 |  | 未批准 | 不适用 |  |
 | 3-4 | Figma |  | 待检查 |  |  | 不适用 | 不适用 |  |
 
-Lovart 固定以 `Seedream 5.0 Pro` 生成 1K 单页稿，APP/小程序为 9:16、网页为 16:9；先做 1 张代表页并获得用户方向确认，再批量生成。切换模式前记录 `query-mode`，获批后使用 `set-mode --fast` 和页面线程 `--mode fast`，批次成功或失败退出后恢复原模式。Figma Frame 存在和用户设计确认是两个独立门禁。
+GPT Image 默认使用内置 `image_gen`，每页一次独立调用；先做 1 张代表页并获得用户方向确认，再逐页生成。成品必须复制到 `design/gpt-image/pages/`。Lovart 只有用户明确要求时才恢复。Figma Frame 存在和用户设计确认是两个独立门禁。
 
 ## 页面与实现证据
 
@@ -45,7 +46,7 @@ Worktree 是独立工作区，未跟踪的 `.env`、`node_modules` 和构建产�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 示例任务 | 串行 / Worktree | `ai/task-name` | `../项目-worktrees/task-name` | 页面/API/DB/测试范围 | 前置任务 | 待执行 | 待合并 / 不适用 |
 
-| 页面 | Lovart Project/thread/输出 | Stitch screen/备份 | Figma Frame/nodeId | 用户设计确认 | 实现文件 | 对照结论 |
+| 页面 | 图片 Provider/提示词/输出 | Stitch screen/备份 | Figma Frame/nodeId | 用户设计确认 | 实现文件 | 对照结论 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Pxx |  |  |  | 待确认 |  | 待验收 |
 

@@ -18,6 +18,26 @@ class WorkflowValidationTest(unittest.TestCase):
     def test_template_baseline_is_valid(self):
         self.assertEqual([], WORKFLOW.validate_state(copy.deepcopy(self.state)))
 
+    def test_gpt_image_is_default_and_lovart_requires_explicit_enablement(self):
+        provider = self.state["designImageProvider"]
+        self.assertEqual("gpt-image", provider["active"])
+        self.assertEqual("lovart", provider["fallback"])
+        self.assertFalse(provider["fallbackEnabled"])
+
+        state = copy.deepcopy(self.state)
+        state["designImageProvider"]["active"] = "lovart"
+        errors = WORKFLOW.validate_state(state)
+        self.assertTrue(any("fallbackEnabled=true" in error for error in errors))
+
+        state["designImageProvider"]["fallbackEnabled"] = True
+        self.assertEqual([], WORKFLOW.validate_state(state))
+
+    def test_provider_paths_are_kept_separate(self):
+        gpt_config = WORKFLOW.DESIGN_IMAGE_PROVIDERS["gpt-image"]
+        lovart_config = WORKFLOW.DESIGN_IMAGE_PROVIDERS["lovart"]
+        self.assertIn("design/gpt-image", gpt_config["outputPath"].as_posix())
+        self.assertIn("design/lovart", lovart_config["outputPath"].as_posix())
+
     def test_future_pending_gates_do_not_block_current_stage(self):
         state = copy.deepcopy(self.state)
         self.assertTrue(all(gate["status"] == "pending" for gate in state["workflow"]["gates"]["5"]))

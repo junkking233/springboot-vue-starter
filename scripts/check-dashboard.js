@@ -30,7 +30,7 @@ for (const [index, match] of inlineScripts.entries()) {
 }
 
 if (/这里粘贴 P\d+|\{粘贴同一套/.test(html)) {
-  errors.push('index.html 仍包含手工 Lovart 占位提示词');
+  errors.push('index.html 仍包含手工设计图占位提示词');
 }
 
 if (errors.length) {

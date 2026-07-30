@@ -6,14 +6,19 @@
     "databaseName": "template_db",
     "composeProjectName": "app-scaffold"
   },
+  "designImageProvider": {
+    "active": "gpt-image",
+    "fallback": "lovart",
+    "fallbackEnabled": false
+  },
   "workflow": {
     "currentStage": 0,
     "currentStageStatus": "pending",
     "completedStages": 0,
-    "lastUpdated": "2026-07-23",
+    "lastUpdated": "2026-07-30",
     "currentTask": "模板已就绪；复制为业务项目后执行阶段 0 初始化预检。",
-    "recentlyCompleted": "补充 Stitch MCP 到 Figma MCP 的可编辑设计文件同步门禁：截图只做对照，代码阶段必须读取真实 Figma Frame。",
-    "nextStep": "复制脚手架到真实业务目录并解除脚手架 Git remote；阶段 3 必须把 Stitch screen 同步为 Figma 可编辑 Frame 后再进入开发。",
+    "recentlyCompleted": "阶段 2 默认 Provider 已切换为 GPT Image；Lovart 原方案作为显式启用的备用 Provider 完整保留。",
+    "nextStep": "复制脚手架到真实业务目录并解除脚手架 Git remote；阶段 2 使用 GPT Image 生成单页设计稿，阶段 3 再同步为 Figma 可编辑 Frame。",
     "gatePolicy": "current_stage_only",
     "stages": [
       {
@@ -30,9 +35,9 @@
       },
       {
         "id": 2,
-        "name": "Lovart Prompt 与原型",
+        "name": "GPT Image Prompt 与设计稿",
         "status": "pending",
-        "summary": "完成能力与额度预检、代表页确认、提示词和 P0/P1 单页原型图。"
+        "summary": "默认用 GPT Image 完成提示词、代表页确认和 P0/P1 单页设计稿；Lovart 保留为禁用的备用方案。"
       },
       {
         "id": 3,
@@ -102,14 +107,14 @@
       ],
       "2": [
         {
-          "id": "lovart_preflight",
-          "label": "已记录实际 Lovart 能力标识、认证、额度、模型、1K 分辨率、画幅和 fast 模式",
+          "id": "image_generation_preflight",
+          "label": "已确认当前设计图 Provider、可用能力、配额、目标画幅和保存策略",
           "status": "pending",
           "evidence": ""
         },
         {
           "id": "generation_approval",
-          "label": "用户已确认页面数量、代表页方案和本批次额度消耗",
+          "label": "用户已确认页面数量、代表页方案和本批次图片生成消耗",
           "status": "pending",
           "evidence": ""
         },
@@ -126,14 +131,14 @@
           "evidence": ""
         },
         {
-          "id": "lovart_outputs",
-          "label": "所有 P0/P1 页面都有独立 thread、Pxx 前缀输出文件和失败记录",
+          "id": "image_outputs",
+          "label": "所有 P0/P1 页面均以独立调用生成，并有 Pxx 前缀输出文件和失败记录",
           "status": "pending",
           "evidence": ""
         },
         {
-          "id": "lovart_mode_restore",
-          "label": "已记录原账户模式，并在批次正常或失败退出后恢复原模式",
+          "id": "output_persistence",
+          "label": "当前 Provider 成品已保存到对应 design/<provider>/pages/ 目录并验证可读",
           "status": "pending",
           "evidence": ""
         }

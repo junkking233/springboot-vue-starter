@@ -1,6 +1,6 @@
 # 业务项目脚手架 AppScaffold
 
-这是一个全栈业务项目脚手架，包含 Spring Boot 后端、Vue Web 前端、原生微信小程序、FastAPI AI 助手服务、MySQL 脚本，以及 `Lovart -> Stitch -> Figma -> 代码实现` 的 Figma-first 开发工作流。阶段 4 支持 Git Worktree 并行开发模式，用于把边界清楚的代码任务分配到独立工作区后统一合并验证。
+这是一个全栈业务项目脚手架，包含 Spring Boot 后端、Vue Web 前端、原生微信小程序、FastAPI AI 助手服务、MySQL 脚本，以及 `GPT Image -> Stitch -> Figma -> 代码实现` 的 Figma-first 开发工作流。阶段 4 支持 Git Worktree 并行开发模式，用于把边界清楚的代码任务分配到独立工作区后统一合并验证。
 
 `fullstack-app-starter` 只是远程脚手架仓库名，不是业务项目名。每次克隆后，先把目录和文档中的项目名改成真实业务项目名，并删除脚手架自带 `.git`，避免把业务代码提交回脚手架仓库。
 
@@ -13,7 +13,7 @@
 3. `docs/项目说明-ProjectGuide.md`：给人看的 6 步工作流。
 4. `workflow/state.json`：阶段状态的唯一数据源。
 5. `docs/Goal任务计划-GoalPlan.md`：任务证据、缺陷和阻塞；状态区由脚本生成。
-6. `index.html`：读取同一状态源的进度看板；仅第 2 步显示自动生成的 Lovart 提示词翻页区。
+6. `index.html`：读取同一状态源的进度看板；仅第 2 步显示自动生成的 GPT Image 提示词翻页区。
 
 ## 业务项目初始化
 
@@ -62,8 +62,10 @@ python3 scripts/workflow.py validate
 ├── scripts/
 │   └── workflow.py
 ├── design/
+│   ├── gpt-image/
+│   │   └── pages/                # GPT Image 单页设计图，阶段 2 默认必选产物
 │   ├── lovart/
-│   │   └── pages/                # Lovart 单页原型图，阶段 2 必选产物
+│   │   └── pages/                # Lovart 备用方案，默认禁用
 │   └── stitch/                   # Stitch screen/htmlCode/designSystem/截图备份，阶段 3 必选产物
 ├── docs/
 │   ├── 项目说明-ProjectGuide.md
@@ -72,6 +74,7 @@ python3 scripts/workflow.py validate
 │   ├── 技术设计文档-TechDesign.md
 │   └── Goal任务计划-GoalPlan.md
 └── templates/
+    ├── 原型生图提示词模板-GPTImagePromptTemplate.md
     ├── 原型生图提示词模板-LovartPromptTemplate.md
     ├── 设计还原文档模板-UIDesignTemplate.md
     └── Goal任务计划模板-GoalPlanTemplate.md
@@ -85,7 +88,7 @@ python3 scripts/workflow.py validate
 | --- | --- | --- |
 | 0 | 初始化/恢复上下文 | 解除脚手架 Git 关联，运行 `workflow.py init/preflight/validate`，完成业务、数据库、Compose 与密钥隔离 |
 | 1 | PRD 需求分析 | `docs/产品需求文档-PRD.md` |
-| 2 | Lovart Prompt | `design/lovart/原型生图提示词-LovartPrompt.md`、`index.html` 阶段 2 Lovart 翻页复制区、`design/lovart/pages/` 单页原型图、GoalPlan Lovart 执行记录 |
+| 2 | GPT Image Prompt 与设计稿 | `design/gpt-image/原型生图提示词-GPTImagePrompt.md`、`index.html` 阶段 2 Prompt 翻页区、`design/gpt-image/pages/` 单页设计图、GoalPlan 图片生成记录 |
 | 3 | Stitch 重建与 Figma 设计稿拆解 | `design/stitch/`、`docs/设计还原文档-UIDesign.md` |
 | 4 | 基于 Figma 实现功能 | 任务拆解、串行或 Git Worktree 并行模式选择、`apps/`、`db/db.sql`、`docs/技术设计文档-TechDesign.md`、`docs/Goal任务计划-GoalPlan.md` |
 | 5 | 对抗式审查、修复与提交 | 问题清单、Worktree 合并/清理复核、修复提交 |
@@ -94,18 +97,21 @@ python3 scripts/workflow.py validate
 
 - PRD 先做 `ScopeBudget`：默认角色不超过 3 个，每个角色 P0/P1 核心功能最多 5 个。
 - 页面数量也要受控：单端首版建议不超过 8-10 个页面，多端合计超过 12 个页面时先合并、删减或延期。
-- Lovart、Stitch、Figma、API、DB、代码实现只做 P0/P1；P2/暂缓功能不得进入首版。
-- 第 2 步不是“只写提示词”。原型图固定指定 `generate_image_seedream_v5_pro`、1K 输出；APP/小程序为 9:16，网页为 16:9。先探测并记录当前环境实际可用的 Lovart 能力、认证和额度，获得用户对页面数量与本批额度消耗的批准；再切换账户 `fast` 模式并使用 `--mode fast` 生成 1 张代表页，确认方向后受控并发生成其余 P0/P1 单页图。修改正式 Prompt 后运行 `workflow.py sync` 自动生成看板翻页数据。未安装、未配置、未获额度批准、代表页未确认、模型不符或生成失败时，阶段 2 只能记录为阻塞。
-- 固定设计链路：Lovart 生成 P0/P1 单页高保真图片；Stitch 用 Lovart 图片 + 页面完整提示词重建 UI screen；再由 Figma MCP 将 Stitch 的 htmlCode/designSystem/screenMetadata 同步到目标 Figma 文件，形成可读取、可编辑的 Figma Frame；代码阶段仍以 Figma Frame 为准。
+- 当前设计图 Provider、Stitch、Figma、API、DB、代码实现只做 P0/P1；P2/暂缓功能不得进入首版。
+- 第 2 步不是“只写提示词”。默认读取 `imagegen` Skill 并使用内置 `image_gen`，不要求 `OPENAI_API_KEY`。APP/小程序按 9:16、网页按 16:9 构图；先记录能力、配额、页面数和预计调用数，获得用户批准后生成 1 张代表页，确认方向后为其余页面逐页独立生成。
+- 这样减少了 Lovart Project/thread 往返和长上下文消耗，但图片生成仍会占用 GPT Image 配额；“节省 Token”不等于图片生成免费。
+- 内置成品默认落在 `$CODEX_HOME/generated_images/`，验收后必须复制到 `design/gpt-image/pages/Pxx-页面名.png`。未获批准、代表页未确认、能力/配额不可用、生成失败或没有项目内成品时，阶段 2 只能记录为阻塞。
+- Lovart 原方案保留但默认禁用。只有用户明确要求时才运行 `python3 scripts/workflow.py design-provider --use lovart --enable-fallback`；恢复默认方案运行 `python3 scripts/workflow.py design-provider --use gpt-image`。Lovart 的 Project/thread、Seedream 5.0 Pro、1K 和 fast 模式规则继续以原 Lovart 模板为准。
+- 固定设计链路：GPT Image 生成 P0/P1 单页高保真图片；Stitch 用 GPT Image 图片 + 页面完整提示词重建 UI screen；再由 Figma MCP 将 Stitch 的 htmlCode/designSystem/screenMetadata 同步到目标 Figma 文件，形成可读取、可编辑的 Figma Frame；代码阶段仍以 Figma Frame 为准。
 - Stitch 和 Figma 都是必选门禁：先探测当前环境实际暴露的 Stitch/Figma MCP 能力并记录认证、额度和目标文件；阶段 3 必须产出 Stitch Project/screenId/htmlCode/designSystem/截图备份，并通过 Figma MCP 创建或更新 `Pxx-页面名` Frame，记录真实 Frame 链接/nodeId 和可编辑节点检查结果。真实 Frame 和用户明确设计确认缺一不可。
-- AI 默认负责 Stitch -> Figma MCP 同步：不得要求用户手动 Copy/Paste，不得把 Stitch 截图或 Lovart 图片作为 Figma 中唯一图层。只有 MCP 权限、额度或工具能力不可用时，才记录阻塞与恢复动作；手动 Copy/Paste 只能作为用户明确同意的降级方案，不能替代默认门禁。
-- UI 还原以 Figma Frame 为准，Lovart PNG/PSD、Stitch HTML 和截图只做备份参考。
+- AI 默认负责 Stitch -> Figma MCP 同步：不得要求用户手动 Copy/Paste，不得把 Stitch 截图或 GPT Image 图片作为 Figma 中唯一图层。只有 MCP 权限、额度或工具能力不可用时，才记录阻塞与恢复动作；手动 Copy/Paste 只能作为用户明确同意的降级方案，不能替代默认门禁。
+- UI 还原以 Figma Frame 为准，GPT Image PNG、Stitch HTML 和截图只做备份参考。
 - 第 4 步实现 Web/小程序页面前，必须逐页重新读取 Figma Frame，并在 GoalPlan 记录读取证据和对照结论；不能只凭 UIDesign 摘要或组件库默认样式开发。
 - 第 4 步开发前必须先拆分 P0/P1 任务，并记录串行开发或 Git Worktree 并行开发模式。启用 Worktree 时，主控目录保留集成分支，每个独立任务使用一个独立分支和一个位于项目目录外部的 worktree；Worker 只修改分配范围，不能推进全局状态。
 - 创建 Worktree 前必须确认集成分支已经包含最新工作流、接口契约、设计还原文档和基础代码；主控目录未提交的修改不会自动进入新 worktree。
 - Worktree 只适合边界清楚的并行任务，例如独立页面、独立 API、独立测试修复。全局状态文件、公共鉴权、全局样式、数据库核心结构和 `workflow/state.json` 不得被多个 worktree 同时修改。
 - 第 5 步必须复核 Worktree 使用情况：运行 `python3 scripts/workflow.py worktree-status`，确认额外 worktree 不在项目目录内部；若启用了 Worktree，还要确认分支已合并、冲突已处理、临时 worktree 已移除或明确保留原因。
-- 第 2 步完成前必须同时满足：正式 Lovart Prompt 已生成、`workflow.py sync` 已自动生成看板翻页数据、代表页已确认、每个 P0/P1 页面都已出图并保存，GoalPlan 已记录实际能力、用户额度批准、Project、每页 thread、批次、输出文件、模型、画幅和失败原因。
+- 第 2 步完成前必须同时满足：正式 Prompt 已生成、`workflow.py sync` 已自动生成看板翻页数据、代表页已确认、每个 P0/P1 页面都已出图并保存到当前 Provider 的项目目录，GoalPlan 已记录 Provider、能力、用户批准、最终提示词、输出文件、画幅和失败原因。
 - 第 4 步未通过当前阶段 gates 和完成门禁前，不得进入对抗式审查。
 
 ## Git Worktree 并行开发

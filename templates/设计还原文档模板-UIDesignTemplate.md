@@ -4,7 +4,7 @@
 
 ## 必须包含
 
-1. 设计来源：PRD、Lovart Prompt、Lovart 备份稿、Stitch screen/htmlCode/designSystem/截图备份、Figma MCP 同步结果、Figma 链接。
+1. 设计来源：PRD、当前设计图 Provider、Prompt、单页稿、Stitch screen/htmlCode/designSystem/截图备份、Figma MCP 同步结果、Figma 链接。
 2. Figma Frame 索引：页面编号、页面名、端、关联 P0/P1 功能、Frame、匹配来源、置信度、是否有效。
 3. 视觉 token：颜色、字体、间距、圆角、阴影、图标风格。
 4. 导航与安全区：Tab、返回、固定底部操作区、微信按钮规则。
@@ -18,7 +18,7 @@
 - 只把 PRD ScopeBudget 中 P0/P1 页面标为有效。
 - P2/暂缓页面、作品集总览、交互概览、独立弹层图、被裁切页面、底部 Tab 缺失页面只能标为仅参考或无效。
 - 用户只提供 Figma 文件链接或 Page 根节点链接时，先读取 Figma metadata 自动匹配 Frame。
-- 必须使用 Stitch，先记录 Project、screenId、来源 Lovart 图、htmlCode/designSystem/截图备份；再通过 Figma MCP 同步为可编辑 Figma Frame，并记录 fileKey、Page、Frame、nodeId、同步方式和可编辑节点检查结果，缺失则阻塞。
+- 必须使用 Stitch，先记录 Project、screenId、来源 Provider 与单页图、htmlCode/designSystem/截图备份；再通过 Figma MCP 同步为可编辑 Figma Frame，并记录 fileKey、Page、Frame、nodeId、同步方式和可编辑节点检查结果，缺失则阻塞。
 - 截图只用于视觉对照，不能作为同步到 Figma 的唯一设计对象；Figma Frame 内必须存在可编辑 Text、Rectangle、Frame、Component 等设计图层。
 - 必须单独记录用户设计确认；Figma Frame 存在只代表交接完成，不能替代用户确认设计可进入开发。
 - UIDesign 是实现索引，不是 Figma 原型替代品；第 4 步不能只凭 UIDesign 摘要写页面。
@@ -37,7 +37,7 @@
 | 第 4 步读取要求 | 实现前必须重新读取该 Frame；读取证据写入 GoalPlan |
 | Frame 匹配来源 | Figma MCP 同步 / 用户直给 / metadata 自动匹配 / 待确认 |
 | 匹配置信度 | 高 / 中 / 低 / 阻塞 |
-| 备用 Lovart 稿 |  |
+| 来源设计图 | GPT Image / Lovart fallback；文件路径 |
 | Stitch screen / htmlCode |  |
 | Stitch -> Figma | Figma MCP 同步 / 用户明确降级手动 Copy/Paste / 阻塞 |
 | 可编辑节点检查 | Frame / Text / Rectangle / Component 等节点数量与检查方式 |

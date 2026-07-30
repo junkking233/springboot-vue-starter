@@ -568,11 +568,11 @@
         </aside>
       </section>
 
-      <section class="panel prompt-board" id="lovart-prompts">
+      <section class="panel prompt-board" id="design-prompts">
         <div class="panel-head">
           <div>
-            <h2>Lovart 提示词翻页复制区</h2>
-            <p class="note">阶段 2 生成 `design/lovart/原型生图提示词-LovartPrompt.md` 后，运行 workflow sync 自动生成这里的“全局设计系统 + 导航规则 + Pxx 页面完整提示词”。先完成能力/额度预检和代表页确认，再受控分批生成单页图并记录 thread、批次和输出。</p>
+            <h2>设计图提示词翻页复制区</h2>
+            <p class="note">阶段 2 默认读取 `design/gpt-image/原型生图提示词-GPTImagePrompt.md`，运行 workflow sync 后自动生成“全局设计系统 + 导航规则 + Pxx 页面完整提示词”。先完成能力/配额预检和代表页确认，再逐页调用 GPT Image；Lovart 仅作禁用备用方案。</p>
           </div>
           <span class="badge" id="prompt-counter">0 / 0</span>
         </div>
@@ -582,7 +582,7 @@
             <button class="nav-button" type="button" id="prompt-prev">上一张</button>
             <div class="prompt-title">
               <strong id="prompt-title">尚未生成提示词</strong>
-              <span id="prompt-meta">阶段 2 由正式 Lovart Prompt 文档自动同步</span>
+              <span id="prompt-meta">阶段 2 由正式 GPT Image Prompt 文档自动同步</span>
             </div>
             <button class="nav-button" type="button" id="prompt-next">下一张</button>
           </div>
@@ -592,18 +592,19 @@
           <div class="prompt-footer">
             <button class="copy-button" type="button" id="prompt-copy">复制当前提示词</button>
             <div class="prompt-dots" id="prompt-dots"></div>
-            <span class="note">正式项目中由 `design/lovart/原型生图提示词-LovartPrompt.md` 生成 P01...Pxx；自动出图产物放 `design/lovart/pages/`，Stitch HTML/截图备份放 `design/stitch/`，最终设计稿必须形成真实 Figma Frame。</span>
+            <span class="note">正式项目默认由 `design/gpt-image/原型生图提示词-GPTImagePrompt.md` 生成 P01...Pxx；成品放 `design/gpt-image/pages/`，Lovart 备用目录为 `design/lovart/pages/`，最终设计稿必须形成真实 Figma Frame。</span>
           </div>
         </div>
       </section>
 
-      <footer>对齐规则：本看板默认只放进度摘要、任务、缺陷和阻塞；Lovart 提示词翻页复制区仅在阶段 2 显示。</footer>
+      <footer>对齐规则：本看板默认只放进度摘要、任务、缺陷和阻塞；当前设计图 Provider 的提示词翻页区仅在阶段 2 显示。</footer>
     </main>
     <script src="workflow/state.generated.js"></script>
     <script>
       const workflowData = window.WORKFLOW_DATA;
       const state = workflowData?.state;
-      const lovartPrompts = workflowData?.lovartPrompts || [];
+      const designPrompts = workflowData?.designPrompts || [];
+      const designImageProvider = workflowData?.designImageProvider || { id: "gpt-image", label: "GPT Image" };
       const statusLabels = {
         pending: "待开始",
         in_progress: "进行中",
@@ -712,7 +713,7 @@
 
       function renderPromptDots() {
         promptDots.innerHTML = "";
-        lovartPrompts.forEach((item, index) => {
+        designPrompts.forEach((item, index) => {
           const dot = document.createElement("button");
           dot.type = "button";
           dot.className = "prompt-dot" + (index === currentPromptIndex ? " active" : "");
@@ -726,9 +727,9 @@
       }
 
       function renderPrompt() {
-        if (!lovartPrompts.length) {
+        if (!designPrompts.length) {
           promptTitle.textContent = "尚未生成提示词";
-          promptMeta.textContent = "请先生成正式 Lovart Prompt 文档并运行 workflow sync";
+          promptMeta.textContent = `请先生成正式 ${designImageProvider.label} Prompt 文档并运行 workflow sync`;
           promptBox.value = "";
           promptCounter.textContent = "0 / 0";
           promptPrev.disabled = true;
@@ -737,13 +738,13 @@
           promptDots.innerHTML = "";
           return;
         }
-        const item = lovartPrompts[currentPromptIndex];
+        const item = designPrompts[currentPromptIndex];
         promptTitle.textContent = item.title;
-        promptMeta.textContent = "全局设计系统 + 导航规则 + " + item.id + " 页面完整提示词";
+        promptMeta.textContent = designImageProvider.label + " · 全局设计系统 + 导航规则 + " + item.id + " 页面完整提示词";
         promptBox.value = item.prompt;
-        promptCounter.textContent = currentPromptIndex + 1 + " / " + lovartPrompts.length;
+        promptCounter.textContent = currentPromptIndex + 1 + " / " + designPrompts.length;
         promptPrev.disabled = currentPromptIndex === 0;
-        promptNext.disabled = currentPromptIndex === lovartPrompts.length - 1;
+        promptNext.disabled = currentPromptIndex === designPrompts.length - 1;
         promptCopy.disabled = false;
         renderPromptDots();
       }
@@ -781,7 +782,7 @@
       });
 
       promptNext.addEventListener("click", () => {
-        if (currentPromptIndex < lovartPrompts.length - 1) {
+        if (currentPromptIndex < designPrompts.length - 1) {
           currentPromptIndex += 1;
           renderPrompt();
         }
