@@ -18,7 +18,7 @@ USE template_db;
 CREATE TABLE IF NOT EXISTS t_user (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
     username VARCHAR(50) NOT NULL COMMENT '用户名',
-    password VARCHAR(32) NOT NULL COMMENT '密码(MD5加密)',
+    password VARCHAR(255) NOT NULL COMMENT '密码(AES-256-GCM加密)',
     nickname VARCHAR(50) COMMENT '昵称',
     avatar MEDIUMTEXT COMMENT '头像(Base64编码)',
     bio VARCHAR(500) COMMENT '个人简介',
@@ -34,10 +34,11 @@ CREATE TABLE IF NOT EXISTS t_user (
 -- 种子数据
 -- ============================================================================
 
--- 用户 (密码均为 MD5 加密)
--- admin/admin123 -> 0192023a7bbd73250516f069df18b500 (MD5 of admin123)
--- user/123456    -> e10adc3949ba59abbe56e057f20f883e (MD5 of 123456)
+-- 用户 (密码均为 AES-256-GCM 加密，格式 aes256gcm:<iv_b64>:<ct_b64>)
+-- 业务副本运行 scripts/workflow.py init 时会自动生成 PASSWORD_AES_KEY 并替换下面两个占位符：
+--   admin/admin123、user/123456
+-- 新增业务角色种子密码可运行：python3 scripts/workflow.py encrypt-password <明文密码>
 
 INSERT IGNORE INTO t_user (username, password, nickname, role, status) VALUES
-('admin', '0192023a7bbd73250516f069df18b500', '管理员', 'ADMIN', 'active'),
-('user',  'e10adc3949ba59abbe56e057f20f883e', '普通用户', 'USER',  'active');
+('admin', '__SEED_ADMIN_PASSWORD_AES256__', '管理员', 'ADMIN', 'active'),
+('user',  '__SEED_USER_PASSWORD_AES256__', '普通用户', 'USER',  'active');

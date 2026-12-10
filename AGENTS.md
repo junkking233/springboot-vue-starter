@@ -113,7 +113,7 @@
 - MySQL：`root/admin123`，连接使用 `--default-character-set=utf8mb4`。
 - 每个业务项目必须使用独立数据库名；导入前先检查库是否存在和归属，禁止静默复用 `template_db`。
 - `db/db.sql` 是快照，不是迁移系统。已有数据库只做前向非破坏性变更，禁止导入包含 `DROP TABLE` 的 dump；导出必须使用 README 规定的安全参数。
-- 管理员密码 `admin123`，普通用户密码 `123456`，MD5，不加 salt。
+- 管理员密码 `admin123`，普通用户密码 `123456`，统一使用 AES-256-GCM 加密存储（格式 `aes256gcm:<iv_b64>:<ct_b64>`，32 字节 Base64 密钥通过 `apps/.env` 的 `PASSWORD_AES_KEY` 注入；`scripts/workflow.py init` 自动生成密钥与种子密文，新增角色可用 `python3 scripts/workflow.py encrypt-password <明文>` 生成密文）。
 - Java 项目禁止 Lombok；Spring Boot `3.3.4`，JDK `21`，MyBatis Plus `3.5.7`，MySQL 驱动 `8.0.26`。
 - Web 使用 Vue + Vite + npm + Element Plus，禁止 Vue CLI，禁止紫色主色。
 - 小程序使用原生 WXML/WXSS/JS/JSON + Vant Weapp，不使用 uni-app，AppID 固定 `wxd84d204ed36b05b5`。

@@ -12,6 +12,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aes_gcm
+
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "workflow" / "state.json"
@@ -299,9 +302,16 @@ def validate_state(state: dict) -> list[str]:
             secret = env_values.get("AUTH_TOKEN_SECRET", "")
             if len(secret) < 32 or secret.startswith("replace-"):
                 errors.append("AUTH_TOKEN_SECRET 必须替换为至少 32 位随机值")
+            aes_key = env_values.get("PASSWORD_AES_KEY", "")
+            try:
+                aes_gcm.decode_key_b64(aes_key)
+            except ValueError as exc:
+                errors.append(f"apps/.env 的 PASSWORD_AES_KEY 无效：{exc}")
             db_source = (ROOT / "db" / "db.sql").read_text(encoding="utf-8")
             if f"CREATE DATABASE IF NOT EXISTS {db_name}" not in db_source or f"USE {db_name};" not in db_source:
                 errors.append("db/db.sql 尚未切换到业务独立数据库")
+            if "__SEED_ADMIN_PASSWORD_AES256__" in db_source or "__SEED_USER_PASSWORD_AES256__" in db_source:
+                errors.append("db/db.sql 仍包含未加密的种子密码占位符，请使用 workflow.py init 或 encrypt-password 替换")
         if stages[3]["status"] == "completed" and (ROOT / "templates").exists():
             errors.append("阶段 3 完成、进入开发前必须删除 templates/")
 
@@ -561,12 +571,14 @@ def command_init(args: argparse.Namespace) -> int:
     ]
     save_state(state)
 
+    password_aes_key = aes_gcm.generate_key_b64()
     APPS_ENV_PATH.write_text(
         "\n".join(
             [
                 f"COMPOSE_PROJECT_NAME={args.compose_project_name}",
                 f"APP_DB_NAME={args.database_name}",
                 f"AUTH_TOKEN_SECRET={secrets.token_urlsafe(48)}",
+                f"PASSWORD_AES_KEY={password_aes_key}",
                 "DEEPSEEK_API_KEY=",
                 "DEEPSEEK_MODEL=deepseek-v4-pro",
                 "",
@@ -576,12 +588,33 @@ def command_init(args: argparse.Namespace) -> int:
     )
 
     db_source = (ROOT / "db" / "db.sql").read_text(encoding="utf-8")
-    (ROOT / "db" / "db.sql").write_text(
-        db_source.replace("template_db", args.database_name),
-        encoding="utf-8",
+    db_source = db_source.replace("template_db", args.database_name)
+    db_source = db_source.replace(
+        "__SEED_ADMIN_PASSWORD_AES256__",
+        aes_gcm.encrypt_password("admin123", password_aes_key),
     )
+    db_source = db_source.replace(
+        "__SEED_USER_PASSWORD_AES256__",
+        aes_gcm.encrypt_password("123456", password_aes_key),
+    )
+    (ROOT / "db" / "db.sql").write_text(db_source, encoding="utf-8")
     sync_files(state)
     print("业务项目初始化状态已写入；阶段 0 尚未完成，请继续执行门禁。")
+    return 0
+
+
+def command_encrypt_password(args: argparse.Namespace) -> int:
+    key_b64 = args.key
+    if not key_b64:
+        env_values = parse_env_file(APPS_ENV_PATH)
+        key_b64 = env_values.get("PASSWORD_AES_KEY", "")
+    if not key_b64:
+        raise WorkflowError("未提供 --key 且 apps/.env 中缺少 PASSWORD_AES_KEY")
+    try:
+        encrypted = aes_gcm.encrypt_password(args.plaintext, key_b64)
+    except ValueError as exc:
+        raise WorkflowError(str(exc)) from exc
+    print(encrypted)
     return 0
 
 
@@ -606,6 +639,11 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument("--date", default=date.today().isoformat())
     init_parser.add_argument("--reuse-existing-database", action="store_true")
     init_parser.set_defaults(func=command_init)
+
+    encrypt_parser = subparsers.add_parser("encrypt-password", help="使用 apps/.env 中的 PASSWORD_AES_KEY 生成 AES-256-GCM 密文")
+    encrypt_parser.add_argument("plaintext", help="待加密的明文密码")
+    encrypt_parser.add_argument("--key", default="", help="可选：显式指定 Base64 编码的 32 字节密钥，默认读取 apps/.env")
+    encrypt_parser.set_defaults(func=command_encrypt_password)
     return parser
 
 

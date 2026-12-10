@@ -25,3 +25,4 @@ app:
   auth:
     token-secret: ${AUTH_TOKEN_SECRET}
     token-ttl-seconds: ${AUTH_TOKEN_TTL_SECONDS:604800}
+    password-aes-key: ${PASSWORD_AES_KEY}

@@ -16,10 +16,11 @@ mvn test
 mvn clean package
 export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/<business_db>?useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'
 export AUTH_TOKEN_SECRET='<at-least-32-random-characters>'
+export PASSWORD_AES_KEY='<base64-encoded-32-byte-key>'
 mvn spring-boot:run
 ```
 
-数据库 URL 和 Token 密钥必须显式设置；正式业务不得使用 `template_db` 或公开固定密钥。Compose 模式由 `scripts/workflow.py init` 生成 `apps/.env`。
+数据库 URL、Token 密钥和 AES 密码密钥必须显式设置；正式业务不得使用 `template_db` 或公开固定密钥。Compose 模式由 `scripts/workflow.py init` 自动生成 `apps/.env` 并加密初始种子密码。
 
 ## 目录结构
 

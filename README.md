@@ -181,7 +181,7 @@ Worker worktree 不负责推进 `workflow/state.json`、`workflow/state.generate
 | 后端端口 | `8888` |
 | Docker Compose | 固定 `apps/docker-compose.yml`，不创建 MySQL/Nginx 容器 |
 | MySQL | 使用已有 `mysql-docker`，账号 `root/admin123` |
-| 密码 | 管理员 `admin123`，普通用户 `123456`，MD5，不加 salt |
+| 密码 | 管理员 `admin123`，普通用户 `123456`，AES-256-GCM（`PASSWORD_AES_KEY` 由 `apps/.env` 注入，`workflow.py init` 自动生成） |
 
 ## 手动启动
 
@@ -221,13 +221,22 @@ docker exec mysql-docker mysql -uroot -padmin123 --default-character-set=utf8mb4
 docker exec -i mysql-docker mysql -uroot -padmin123 --default-character-set=utf8mb4 < db/db.sql
 ```
 
-导出数据库：
+导出数据库（同步保留 `CREATE DATABASE` / `USE` 建库头以满足 `workflow.py validate` 校验）：
 
 ```bash
-docker exec mysql-docker mysqldump -uroot -padmin123 \
-  --default-character-set=utf8mb4 \
-  --single-transaction --skip-add-drop-table --skip-add-locks \
-  <database_name> > db/db.sql
+{
+  printf 'CREATE DATABASE IF NOT EXISTS %s\n  DEFAULT CHARACTER SET utf8mb4\n  DEFAULT COLLATE utf8mb4_unicode_ci;\nUSE %s;\n\n' '<database_name>' '<database_name>'
+  docker exec mysql-docker mysqldump -uroot -padmin123 \
+    --default-character-set=utf8mb4 \
+    --single-transaction --skip-add-drop-table --skip-add-locks \
+    '<database_name>'
+} > db/db.sql
+```
+
+新增初始账号需要生成 AES-256-GCM 密码密文时，使用：
+
+```bash
+python3 scripts/workflow.py encrypt-password 123456
 ```
 
 禁止把包含 `DROP TABLE` 的 dump 导入已有数据库。`db/db.sql` 只作为当前快照；已有库的结构变化先执行经过审查的前向 `ALTER TABLE`，再重新导出快照。

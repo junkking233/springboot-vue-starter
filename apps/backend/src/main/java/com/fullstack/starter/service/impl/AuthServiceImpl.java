@@ -23,9 +23,12 @@ public class AuthServiceImpl implements AuthService {
 
     private final TokenUtils tokenUtils;
 
-    public AuthServiceImpl(UserMapper userMapper, TokenUtils tokenUtils) {
+    private final PasswordUtils passwordUtils;
+
+    public AuthServiceImpl(UserMapper userMapper, TokenUtils tokenUtils, PasswordUtils passwordUtils) {
         this.userMapper = userMapper;
         this.tokenUtils = tokenUtils;
+        this.passwordUtils = passwordUtils;
     }
 
     @Override
@@ -36,7 +39,7 @@ public class AuthServiceImpl implements AuthService {
         }
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(PasswordUtils.md5(request.getPassword()));
+        user.setPassword(passwordUtils.encrypt(request.getPassword()));
         user.setNickname(request.getNickname());
         user.setRole("USER");
         user.setStatus("active");
@@ -50,7 +53,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
         User user = userMapper.selectOne(new QueryWrapper<User>().eq("username", request.getUsername()));
-        if (user == null || !PasswordUtils.md5(request.getPassword()).equals(user.getPassword())) {
+        if (user == null || !passwordUtils.matches(request.getPassword(), user.getPassword())) {
             throw new BusinessException(401, "用户名或密码错误");
         }
         if (!"active".equals(user.getStatus())) {
@@ -77,13 +80,13 @@ public class AuthServiceImpl implements AuthService {
         if (user == null) {
             throw new BusinessException(401, "登录已失效，请重新登录");
         }
-        if (!PasswordUtils.md5(request.getOldPassword()).equals(user.getPassword())) {
+        if (!passwordUtils.matches(request.getOldPassword(), user.getPassword())) {
             throw new BusinessException(400, "原密码不正确");
         }
 
         User update = new User();
         update.setId(userId);
-        update.setPassword(PasswordUtils.md5(request.getNewPassword()));
+        update.setPassword(passwordUtils.encrypt(request.getNewPassword()));
         userMapper.updateById(update);
     }
 

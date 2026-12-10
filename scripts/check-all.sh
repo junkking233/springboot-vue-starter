@@ -14,10 +14,12 @@ fi
 COMPOSE_PROJECT_NAME=app-scaffold-check \
 APP_DB_NAME=template_db \
 AUTH_TOKEN_SECRET=check-only-token-secret-with-at-least-32-characters \
+PASSWORD_AES_KEY=Y2hlY2stb25seS1wYXNzd29yZC1hZXMtMjU2LWtleSE= \
   docker compose --env-file "$ENV_FILE" -f "$ROOT/apps/docker-compose.yml" config >/dev/null
 COMPOSE_PROJECT_NAME=app-scaffold-check \
 APP_DB_NAME=template_db \
 AUTH_TOKEN_SECRET=check-only-token-secret-with-at-least-32-characters \
+PASSWORD_AES_KEY=Y2hlY2stb25seS1wYXNzd29yZC1hZXMtMjU2LWtleSE= \
   docker compose --env-file "$ENV_FILE" -f "$ROOT/apps/docker-compose.yml" --profile ai config >/dev/null
 
 (

@@ -16,8 +16,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
 
-    public UserServiceImpl(UserMapper userMapper) {
+    private final PasswordUtils passwordUtils;
+
+    public UserServiceImpl(UserMapper userMapper, PasswordUtils passwordUtils) {
         this.userMapper = userMapper;
+        this.passwordUtils = passwordUtils;
     }
 
     @Override
@@ -91,16 +94,16 @@ public class UserServiceImpl implements UserService {
     private void prepareForCreate(User user) {
         prepareBaseFields(user);
         if (StringUtils.hasText(user.getPassword())) {
-            user.setPassword(PasswordUtils.md5IfNeeded(user.getPassword()));
+            user.setPassword(passwordUtils.encryptIfNeeded(user.getPassword()));
         } else {
-            user.setPassword(PasswordUtils.md5("123456"));
+            user.setPassword(passwordUtils.encrypt("123456"));
         }
     }
 
     private void prepareForUpdate(User user) {
         prepareBaseFields(user);
         if (StringUtils.hasText(user.getPassword())) {
-            user.setPassword(PasswordUtils.md5IfNeeded(user.getPassword()));
+            user.setPassword(passwordUtils.encryptIfNeeded(user.getPassword()));
         } else {
             user.setPassword(null);
         }

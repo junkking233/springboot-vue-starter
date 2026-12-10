@@ -68,6 +68,33 @@ class WorkflowValidationTest(unittest.TestCase):
         errors = WORKFLOW.validate_state(state)
         self.assertTrue(any("完成但缺少证据" in error for error in errors))
 
+    def test_aes256_gcm_matches_nist_vectors_and_roundtrips(self):
+        aes_gcm = WORKFLOW.aes_gcm
+        zero_key = b"\x00" * 32
+        zero_iv = b"\x00" * 12
+
+        ct13, tag13 = aes_gcm.aes256_gcm_encrypt(zero_key, zero_iv, b"")
+        self.assertEqual(b"", ct13)
+        self.assertEqual("530f8afbc74536b9a963b4f1c4cb738b", tag13.hex())
+
+        ct14, tag14 = aes_gcm.aes256_gcm_encrypt(zero_key, zero_iv, b"\x00" * 16)
+        self.assertEqual("cea7403d4d606b6e074ec5d3baf39d18", ct14.hex())
+        self.assertEqual("d0d1c8a799996bf0265b98b5d48ab919", tag14.hex())
+
+        key_b64 = aes_gcm.generate_key_b64()
+        enc1 = aes_gcm.encrypt_password("admin123", key_b64)
+        enc2 = aes_gcm.encrypt_password("admin123", key_b64)
+        self.assertTrue(enc1.startswith("aes256gcm:"))
+        self.assertNotEqual(enc1, enc2)
+        self.assertEqual("admin123", aes_gcm.decrypt_password(enc1, key_b64))
+        self.assertEqual("admin123", aes_gcm.decrypt_password(enc2, key_b64))
+
+        other_key = aes_gcm.generate_key_b64()
+        with self.assertRaises(ValueError):
+            aes_gcm.decrypt_password(enc1, other_key)
+        with self.assertRaises(ValueError):
+            aes_gcm.decode_key_b64("too-short")
+
 
 if __name__ == "__main__":
     unittest.main()
